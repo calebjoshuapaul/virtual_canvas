@@ -7,8 +7,8 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "next lint",
-		"dev:rooms": "wrangler dev -c rtk/worker/wrangler.jsonc",
-		"deploy:rooms": "wrangler deploy -c rtk/worker/wrangler.jsonc"
+		"dev:rooms": "wrangler dev -c rtk/worker/wrangler.jsonc --var ALLOWED_ORIGIN:http://localhost:3000",
+		"deploy:rooms": "wrangler deploy -c rtk/worker/wrangler.jsonc --secrets-file rtk/worker/.dev.vars"
 	},
 	"dependencies": {
 		"@cloudflare/realtimekit": "^2.2.0",

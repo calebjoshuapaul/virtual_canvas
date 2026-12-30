@@ -36,10 +36,9 @@ The site deploys to GitHub Pages on every push to `main`. The Worker is deployed
 
 ```sh
 npx wrangler login
-npx wrangler secret put CLOUDFLARE_ACCOUNT_ID -c rtk/worker/wrangler.jsonc
-npx wrangler secret put RTK_APP_ID -c rtk/worker/wrangler.jsonc
-npx wrangler secret put CLOUDFLARE_API_TOKEN -c rtk/worker/wrangler.jsonc
 npm run deploy:rooms
 ```
+
+This also uploads the values in `rtk/worker/.dev.vars` as the Worker's secrets.
 
 Then set the repository variable `NEXT_PUBLIC_ROOMS_URL` to the Worker's URL, without a trailing slash.
