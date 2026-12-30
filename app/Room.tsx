@@ -74,7 +74,7 @@ export default function Room({ id }: { id: string }) {
 
 					const tip = hand.pointingFingertip(result);
 					if (!tip) return;
-					const next = [x, y, tip.x, tip.y];
+					const next = [x, y, tip.x, tip.y, room.userNumber()];
 					x = tip.x;
 					y = tip.y;
 					if (line.isJump(next)) return;

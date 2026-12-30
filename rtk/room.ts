@@ -47,6 +47,12 @@ export async function join({
 	await meeting.self.enableVideo(camera);
 	updateParticipants();
 
+	// Each user's place in the joining order. Users who join at the same moment
+	// store the same place, so ties are broken by id.
+	const self = meeting.self.id;
+	const places = await meeting.stores.create("places");
+	await places.set(self, Object.keys(places.getAll()).length);
+
 	// The store keeps every line for the session, so late joiners get the full drawing.
 	const store = await meeting.stores.create("lines");
 	// The SDK also applies its limit of 5 calls per second to deletes it receives,
@@ -82,6 +88,12 @@ export async function join({
 	}, 300);
 
 	return {
+		userNumber() {
+			const place = places.get(self);
+			return Object.entries(places.getAll()).filter(
+				([id, other]) => other < place || (other === place && id < self)
+			).length;
+		},
 		share(line: number[]) {
 			pending.push(line);
 		},
