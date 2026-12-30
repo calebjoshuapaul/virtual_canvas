@@ -39,6 +39,11 @@ export default function Room({ id }: { id: string }) {
 					canvasCtx.clearRect(0, 0, width, height);
 				},
 				onParticipants: setParticipants,
+				onClosed: () => {
+					cancelAnimationFrame(frame);
+					setParticipants([]);
+					setStatus("This room has closed. Click the title to start a new one.");
+				},
 			});
 		});
 

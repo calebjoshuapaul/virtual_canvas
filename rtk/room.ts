@@ -9,10 +9,11 @@ async function post(path: string) {
 	const response = await fetch(`${process.env.NEXT_PUBLIC_ROOMS_URL}${path}`, {
 		method: "POST",
 	});
+	const text = await response.text();
 	if (!response.ok) {
-		throw new Error(`Room service responded with ${response.status}.`);
+		throw new Error(text || `Room service responded with ${response.status}.`);
 	}
-	return response.text();
+	return text;
 }
 
 export function create() {
@@ -25,12 +26,14 @@ export async function join({
 	onLines,
 	onClear,
 	onParticipants,
+	onClosed,
 }: {
 	id: string;
 	camera: MediaStreamTrack;
 	onLines: (lines: number[][]) => void;
 	onClear: () => void;
 	onParticipants: (participants: Participant[]) => void;
+	onClosed: () => void;
 }) {
 	const authToken = await post(`/rooms/${id}/participants`);
 	const meeting = await RealtimeKitClient.init({
@@ -44,6 +47,7 @@ export async function join({
 	joined.on("participantLeft", updateParticipants);
 
 	await meeting.join();
+	meeting.self.on("roomLeft", onClosed);
 	await meeting.self.enableVideo(camera);
 	updateParticipants();
 

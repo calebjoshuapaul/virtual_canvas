@@ -32,6 +32,14 @@ Draw in the air with your index finger, together with anyone who has the link.
    npm run dev
    ```
 
+## Limits
+
+The Worker keeps usage within the 10,000 participant minutes a month that Cloudflare includes. The numbers are at the top of `rtk/worker/limits.ts`:
+
+- 9,000 minutes over the last 31 days. After that nobody can create or join a room, and open rooms are closed.
+- 30 minutes per room.
+- 6 people per room.
+
 ## Deploy
 
 The site deploys to GitHub Pages on every push to `main`. The Worker is deployed separately, and has to be live first:

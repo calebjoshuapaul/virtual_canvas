@@ -3,6 +3,8 @@
 	"name": "virtual-canvas-rooms",
 	"main": "index.ts",
 	"compatibility_date": "2026-12-01",
+	// Closes rooms that are over the limits in limits.ts, every minute.
+	"triggers": { "crons": ["* * * * *"] },
 	"vars": {
 		"ALLOWED_ORIGIN": "https://calebjoshuapaul.github.io",
 		// Must match a preset in the RealtimeKit app, with video allowed.
