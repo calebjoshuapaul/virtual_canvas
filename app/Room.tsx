@@ -46,7 +46,7 @@ export default function Room({ id }: { id: string }) {
 			.then(([tracker, room]) => {
 				if (stopped) return;
 				setStatus(
-					"Point with only your index finger to draw. Hold your index and middle fingers together for a second to clear. Share this page's link to draw together."
+					"Point with only your right index finger to draw. Hold your index and middle fingers together for a second to clear. Share this page's link to draw together."
 				);
 
 				let x = 0;

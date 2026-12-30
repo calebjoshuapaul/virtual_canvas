@@ -40,26 +40,27 @@ function isExtended(hand: Landmark[], finger: typeof INDEX) {
 	);
 }
 
-// The index fingertip, when that is the only finger extended.
+// The right hand's index fingertip, when that is its only finger extended.
 export function pointingFingertip({
 	landmarks,
 	worldLandmarks,
+	handedness,
 }: HandLandmarkerResult) {
-	if (worldLandmarks.length === 0) return;
-	const hand = worldLandmarks[0];
+	const right = handedness.findIndex(
+		([category]) => category.categoryName === "Right"
+	);
+	if (right === -1) return;
+	const hand = worldLandmarks[right];
 
 	if (!isExtended(hand, INDEX)) return;
 	if (isExtended(hand, MIDDLE)) return;
 	if (isExtended(hand, RING)) return;
 	if (isExtended(hand, PINKY)) return;
-	return landmarks[0][INDEX.tip];
+	return landmarks[right][INDEX.tip];
 }
 
 // Index and middle finger held together, with the other two folded.
-export function isShowingTwoFingers({ worldLandmarks }: HandLandmarkerResult) {
-	if (worldLandmarks.length === 0) return false;
-	const hand = worldLandmarks[0];
-
+function hasTwoFingersTogether(hand: Landmark[]) {
 	// Compared with the knuckles, so it works for any hand size.
 	const tipGap = distance(hand[INDEX.tip], hand[MIDDLE.tip]);
 	const knuckleGap = distance(hand[INDEX.knuckle], hand[MIDDLE.knuckle]);
@@ -68,8 +69,12 @@ export function isShowingTwoFingers({ worldLandmarks }: HandLandmarkerResult) {
 		isExtended(hand, MIDDLE) &&
 		!isExtended(hand, RING) &&
 		!isExtended(hand, PINKY) &&
-		tipGap < knuckleGap * 1.8
+		tipGap < knuckleGap * 1.2
 	);
+}
+
+export function isShowingTwoFingers({ worldLandmarks }: HandLandmarkerResult) {
+	return worldLandmarks.some(hasTwoFingersTogether);
 }
 
 export function drawSkeleton(
