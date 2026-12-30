@@ -23,11 +23,13 @@ export async function join({
 	id,
 	camera,
 	onLines,
+	onClear,
 	onParticipants,
 }: {
 	id: string;
 	camera: MediaStreamTrack;
 	onLines: (lines: number[][]) => void;
+	onClear: () => void;
 	onParticipants: (participants: Participant[]) => void;
 }) {
 	const authToken = await post(`/rooms/${id}/participants`);
@@ -47,13 +49,32 @@ export async function join({
 
 	// The store keeps every line for the session, so late joiners get the full drawing.
 	const store = await meeting.stores.create("lines");
-	store.subscribe("*", (update: RTKStoreData) =>
-		Object.values(update).forEach((lines) => onLines(lines))
-	);
-	Object.values(store.getAll()).forEach((lines) => onLines(lines));
+	// The SDK also applies its limit of 5 calls per second to deletes it receives,
+	// which would drop most of a clear. Our own writes are batched below.
+	store.updateRateLimits(Infinity, 1);
+	let pending: number[][] = [];
+	const redraw = () => {
+		pending = [];
+		onClear();
+		Object.values(store.getAll()).forEach((lines) => onLines(lines));
+	};
+	redraw();
+
+	// A clear arrives as one update without lines per deleted key, so redraw once
+	// after the last one. That keeps lines someone else drew during the clear.
+	let scheduledRedraw = 0;
+	store.subscribe("*", (update: RTKStoreData) => {
+		for (const lines of Object.values(update)) {
+			if (lines) {
+				onLines(lines);
+			} else {
+				cancelAnimationFrame(scheduledRedraw);
+				scheduledRedraw = requestAnimationFrame(redraw);
+			}
+		}
+	});
 
 	// RealtimeKit allows 5 store writes per second, so lines are sent in batches.
-	let pending: number[][] = [];
 	const flush = setInterval(() => {
 		if (pending.length === 0) return;
 		store.set(crypto.randomUUID(), pending);
@@ -64,7 +85,14 @@ export async function join({
 		share(line: number[]) {
 			pending.push(line);
 		},
+		async clear() {
+			await store.bulkDelete(
+				Object.keys(store.getAll()).map((key) => ({ key }))
+			);
+			redraw();
+		},
 		leave() {
+			cancelAnimationFrame(scheduledRedraw);
 			clearInterval(flush);
 			return meeting.leave();
 		},

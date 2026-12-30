@@ -26,7 +26,7 @@ export default function Room({ id }: { id: string }) {
 		const camera = navigator.mediaDevices.getUserMedia({
 			video: { facingMode: "user" },
 		});
-		const recognizer = hand.load();
+		const tracker = hand.load();
 		const connection = camera.then((stream) => {
 			if (stopped) throw new Error("Left before joining.");
 			video.srcObject = stream;
@@ -34,27 +34,43 @@ export default function Room({ id }: { id: string }) {
 				id,
 				camera: stream.getVideoTracks()[0],
 				onLines: (lines) => lines.forEach((shared) => line.draw(canvasCtx, shared)),
+				onClear: () => {
+					const { width, height } = canvasCtx.canvas;
+					canvasCtx.clearRect(0, 0, width, height);
+				},
 				onParticipants: setParticipants,
 			});
 		});
 
-		Promise.all([recognizer, connection])
-			.then(([recognizer, room]) => {
+		Promise.all([tracker, connection])
+			.then(([tracker, room]) => {
 				if (stopped) return;
 				setStatus(
-					"Point your index finger up to draw. Share this page's link to draw together."
+					"Point with only your index finger to draw. Hold your index and middle fingers together for a second to clear. Share this page's link to draw together."
 				);
 
 				let x = 0;
 				let y = 0;
+				let clearAt = 0;
 				const track = () => {
 					frame = requestAnimationFrame(track);
 					if (video.readyState < video.HAVE_CURRENT_DATA) return;
 
-					const result = recognizer.recognizeForVideo(video, performance.now());
+					const now = performance.now();
+					const result = tracker.detectForVideo(video, now);
 					skeletonCtx.canvas.width = video.videoWidth;
 					skeletonCtx.canvas.height = video.videoHeight;
 					hand.drawSkeleton(skeletonCtx, result);
+
+					if (hand.isShowingTwoFingers(result)) {
+						if (clearAt === 0) clearAt = now + 1000;
+						if (now < clearAt) return;
+						room.clear();
+						// Clear once per hold.
+						clearAt = Infinity;
+						return;
+					}
+					clearAt = 0;
 
 					const tip = hand.pointingFingertip(result);
 					if (!tip) return;
@@ -78,7 +94,7 @@ export default function Room({ id }: { id: string }) {
 			camera
 				.then((stream) => stream.getTracks().forEach((track) => track.stop()))
 				.catch(ignore);
-			recognizer.then((recognizer) => recognizer.close()).catch(ignore);
+			tracker.then((tracker) => tracker.close()).catch(ignore);
 			connection.then((room) => room.leave()).catch(ignore);
 		};
 	}, [id, canvas, video, skeleton]);

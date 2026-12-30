@@ -7,7 +7,8 @@ Draw in the air with your index finger, together with anyone who has the link.
 ## How it works
 
 - **Create room** makes a room and puts its id in the URL (`?room=<id>`). Anyone who opens that URL joins the same canvas.
-- Point your index finger up to draw. MediaPipe tracks the hand in the browser.
+- Point with only your index finger, in any direction, to draw. MediaPipe tracks the hand in the browser.
+- Hold your index and middle fingers together for a second to clear the canvas for everyone in the room.
 - Everyone's camera is shown below the canvas. There is no audio.
 - The drawing lasts as long as the room's session; it is not saved after everyone leaves.
 
