@@ -1,28 +1,45 @@
-# Virtual Canvas Web App
+# Virtual Canvas
 
-Welcome to the Virtual Canvas Web App! This project utilizes the MediaPipe library to create an interactive virtual canvas that recognizes hand movements via your webcam.
+Draw in the air with your index finger, together with anyone who has the link.
 
-## Live Preview
+[Live site](https://calebjoshuapaul.github.io/virtual_canvas/)
 
-Check out the live preview of the app [here](https://calebjoshua.me/virtual_canvas/).
+## How it works
 
-## Features
+- **Create room** makes a room and puts its id in the URL (`?room=<id>`). Anyone who opens that URL joins the same canvas.
+- Point your index finger up to draw. MediaPipe tracks the hand in the browser.
+- Everyone's camera is shown below the canvas. There is no audio.
+- The drawing lasts as long as the room's session; it is not saved after everyone leaves.
 
-- **Hand Recognition**: The app currently utilizes your webcam to recognize the hand and draw points on the nodes.
+## Structure
 
-## Upcoming Features
+- `app/` – the page, hand tracking (`hand.ts`) and drawing (`line.ts`).
+- `rtk/` – everything Cloudflare RealtimeKit. The app only uses `create`, `join` and `ParticipantVideo`.
+- `rtk/worker/` – a small Cloudflare Worker that creates rooms and join tokens, so the API token never reaches the browser.
 
-- **Gesture Recognition**: Enhance the app to recognize specific hand gestures.
-- **Draw on Canvas**: Implement the ability to draw on an empty canvas using hand gestures.
-- **Rock Paper Scissors Game**: Build a fun rock-paper-scissors game that can be played using hand gestures.
+## Run locally
 
-## Installation
+1. Create a RealtimeKit app in the Cloudflare dashboard, and an API token with the **Realtime** permission.
+2. Copy `rtk/worker/.dev.vars.example` to `rtk/worker/.dev.vars` and fill it in.
+3. Check that `RTK_PRESET` in `rtk/worker/wrangler.jsonc` matches a preset in that app.
+4. Start both, each in its own terminal:
 
-To run this project locally, follow these steps:
-
-1. Clone the repository:
    ```sh
-   git clone https://github.com/calebjoshuapaul/virtual_canvas.git
+   npm install
+   npm run dev:rooms
+   npm run dev
    ```
 
-## TODO: Improve performance
+## Deploy
+
+The site deploys to GitHub Pages on every push to `main`. The Worker is deployed separately, and has to be live first:
+
+```sh
+npx wrangler login
+npx wrangler secret put CLOUDFLARE_ACCOUNT_ID -c rtk/worker/wrangler.jsonc
+npx wrangler secret put RTK_APP_ID -c rtk/worker/wrangler.jsonc
+npx wrangler secret put CLOUDFLARE_API_TOKEN -c rtk/worker/wrangler.jsonc
+npm run deploy:rooms
+```
+
+Then set the repository variable `NEXT_PUBLIC_ROOMS_URL` to the Worker's URL, without a trailing slash.

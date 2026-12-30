@@ -6,11 +6,14 @@
 		"dev": "next dev",
 		"build": "next build",
 		"start": "next start",
-		"lint": "next lint"
+		"lint": "next lint",
+		"dev:rooms": "wrangler dev -c rtk/worker/wrangler.jsonc",
+		"deploy:rooms": "wrangler deploy -c rtk/worker/wrangler.jsonc"
 	},
 	"dependencies": {
+		"@cloudflare/realtimekit": "^2.2.0",
 		"@mediapipe/tasks-vision": "^0.10.34",
-		"next": "14.2.4",
+		"next": "^14.2.35",
 		"react": "^18",
 		"react-dom": "^18"
 	},
@@ -19,9 +22,10 @@
 		"@types/react": "^18",
 		"@types/react-dom": "^18",
 		"eslint": "^8",
-		"eslint-config-next": "14.2.4",
+		"eslint-config-next": "^14.2.35",
 		"postcss": "^8",
 		"tailwindcss": "^3.4.1",
-		"typescript": "^5"
+		"typescript": "^5",
+		"wrangler": "^4.177.0"
 	}
 }

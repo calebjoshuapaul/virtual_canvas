@@ -1,10 +1,13 @@
-import PageLayout from "./components/PageLayout";
-import VirtualCanvasContainer from "./components/VirtualCanvasContainer";
+import { Suspense } from "react";
+import VirtualCanvas from "./VirtualCanvas";
 
 export default function Home() {
 	return (
-		<PageLayout>
-			<VirtualCanvasContainer />
-		</PageLayout>
+		<main className="mx-auto flex min-h-screen max-w-5xl flex-col items-start gap-4 p-6 font-mono text-sm">
+			<h1 className="text-4xl">Virtual Canvas</h1>
+			<Suspense>
+				<VirtualCanvas />
+			</Suspense>
+		</main>
 	);
 }
